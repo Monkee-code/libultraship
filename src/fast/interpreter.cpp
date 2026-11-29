@@ -4538,6 +4538,14 @@ void Interpreter::GfxDpSetScissor(uint32_t mode, uint32_t ulx, uint32_t uly, uin
         lrx = 320 << 2;
         lry = 240 << 2;
     }
+    // A closing box can shrink its scissor past empty (F-Zero X's race intro titles do, issue #67). The RDP then
+    // draws nothing, but lrx - ulx would wrap around as unsigned and open the scissor over the whole frame.
+    if (lrx < ulx) {
+        lrx = ulx;
+    }
+    if (lry < uly) {
+        lry = uly;
+    }
     float x = ulx / 4.0f;
     float y = lry / 4.0f;
     float width = (lrx - ulx) / 4.0f;
