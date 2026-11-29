@@ -2103,10 +2103,6 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
     mRapi->UploadTexture(mTexUploadBuffer, resultNewLineSize / 4, resultNewHeight);
 }
 
-// Palette-aware HD textures, as GLideN64 keys them: a pack built from a GLideN64 cache ships one
-// RGBA32 image per palette for a CI texture drawn with several palettes, at
-// textures/pack/<key>.pal/<CC>-<CRC> (port/gdx_palette_crc.h). Finds the image for the palette this
-// tile is drawn with and fills `variant` with a view of it, or returns false to decode stock.
 // GLideN64's 64-bit hi-res key for the texture a tile samples from game memory: the Rice CRC of
 // its texels (rows of width << siz >> 1 bytes, `line` apart, read as big-endian words) in the low
 // 32 bits and, for CI, the CRC of the palette entries 0..cimax in the high 32. Mirrors
@@ -2190,6 +2186,10 @@ static bool GdxContentKeyFor(const RDP* rdp, int tile, const uint8_t* addr, uint
     return true;
 }
 
+// Palette-aware HD textures, as GLideN64 keys them: a pack built from a GLideN64 cache ships one
+// RGBA32 image per palette for a CI texture drawn with several palettes, at
+// textures/pack/<key>.pal/<CC>-<CRC> (port/gdx_palette_crc.h). Finds the image for the palette this
+// tile is drawn with and fills `variant` with a view of it, or returns false to decode stock.
 // Only whole-image loads from the first texel qualify: the image replaces the full texture.
 static bool GdxPaletteVariantFor(RDP* rdp, int tile, LoadedTexture& variant) {
     const auto& tt = rdp->texture_tile[tile];
